@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taxi Rank Boss | South African Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #ffcc00 0%, #ff9900 100%);
+            color: #333;
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 5px solid #006600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 2.5rem;
+            color: #006600;
+        }
+        
+        .logo-text h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .logo-text p {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .stats-bar {
+            display: flex;
+            gap: 30px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #006600;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        /* Game Layout */
+        .game-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        /* Main Game Area */
+        .game-area {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .game-title {
+            color: #006600;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #ffcc00;
+        }
+        
+        /* Taxi Rank Visualization */
+        .taxi-rank {
+            background-color: #2c3e50;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .rank-title {
+            color: #ffcc00;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .taxi-line {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+        
+        .taxi {
+            width: 80px;
+            height: 40px;
+            background-color: #e74c3c;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .taxi:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .taxi.departed {
+            background-color: #7f8c8d;
+        }
+        
+        .taxi.full {
+            background-color: #27ae60;
+        }
+        
+        .passenger-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #ffcc00;
+            color: #333;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .passengers {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .passenger {
+            width: 40px;
+            height: 40px;
+            background-color: #3498db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* Game Controls */
+        .game-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .control-btn {
+            padding: 15px;
+            background-color: #006600;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .control-btn:hover {
+            background-color: #004d00;
+            transform: translateY(-3px);
+        }
+        
+        .control-btn i {
+            font-size: 1.5rem;
+        }
+        
+        .control-btn.yellow {
+            background-color: #ffcc00;
+            color: #333;
+        }
+        
+        .control-btn.yellow:hover {
+            background-color: #e6b800;
+        }
+        
+        .control-btn.red {
+            background-color: #e74c3c;
+        }
+        
+        .control-btn.red:hover {
+            background-color: #c0392b;
+        }
+        
+        /* Side Panel */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .panel-card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .panel-title {
+            color: #006600;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #ffcc00;
+        }
+        
+        /* Challenges */
+        .challenges-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .challenge {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .challenge.red {
+            border-left-color: #e74c3c;
+        }
+        
+        .challenge.green {
+            border-left-color: #27ae60;
+        }
+        
+        .challenge.yellow {
+            border-left-color: #ffcc00;
+        }
+        
+        .challenge-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .challenge-title {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .challenge-reward {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .challenge-penalty {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .challenge-desc {
+            font-size: 0.9rem;
+            color: #555;
+        }
+        
+        /* Upgrades */
+        .upgrades-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .upgrade {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .upgrade:hover {
+            background-color: #e9ecef;
+        }
+        
+        .upgrade-info h4 {
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        .upgrade-info p {
+            font-size: 0.9rem;
+            color: #555;
+        }
+        
+        .upgrade-cost {
+            color: #006600;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .buy-btn {
+            background-color: #006600;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .buy-btn:hover:not(:disabled) {
+            background-color: #004d00;
+        }
+        
+        .buy-btn:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        
+        /* Events Log */
+        .events-log {
+            height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .event {
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: white;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+            font-size: 0.9rem;
+        }
+        
+        .event.positive {
+            border-left-color: #27ae60;
+        }
+        
+        .event.negative {
+            border-left-color: #e74c3c;
+        }
+        
+        .event.warning {
+            border-left-color: #ffcc00;
+        }
+        
+        /* Game Messages */
+        .game-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            text-align: center;
+            max-width: 500px;
+            display: none;
+        }
+        
+        .message-title {
+            font-size: 2rem;
+            color: #006600;
+            margin-bottom: 15px;
+        }
+        
+        .message-text {
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            color: #333;
+        }
+        
+        .close-message {
+            background-color: #006600;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        /* Overlay for messages */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            display: none;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .game-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .stats-bar {
+                width: 100%;
+                justify-content: space-around;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .game-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .taxi-line {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with Stats -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-taxi"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Taxi Rank Boss</h1>
+                    <p>Manage your taxi rank like a true South African!</p>
+                </div>
+            </div>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-value" id="money">R 500</div>
+                    <div class="stat-label">Money</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="reputation">70%</div>
+                    <div class="stat-label">Reputation</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="day">Day 1</div>
+                    <div class="stat-label">Day</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="passengers">0</div>
+                    <div class="stat-label">Passengers</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Game Content -->
+    <div class="container">
+        <div class="game-layout">
+            <!-- Main Game Area -->
+            <div class="game-area">
+                <h2 class="game-title">Your Taxi Rank</h2>
+                
+                <!-- Taxi Rank Visualization -->
+                <div class="taxi-rank">
+                    <h3 class="rank-title">Rank Line</h3>
+                    <div class="taxi-line" id="taxiLine">
+                        <!-- Taxis will be generated here -->
+                    </div>
+                    
+                    <h3 class="rank-title" style="margin-top: 30px;">Waiting Passengers</h3>
+                    <div class="passengers" id="passengersArea">
+                        <!-- Passengers will be generated here -->
+                    </div>
+                </div>
+                
+                <!-- Game Controls -->
+                <div class="game-controls">
+                    <button class="control-btn" id="dispatchBtn">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>Dispatch Taxi</span>
+                    </button>
+                    <button class="control-btn yellow" id="negotiateBtn">
+                        <i class="fas fa-handshake"></i>
+                        <span>Negotiate Fare</span>
+                    </button>
+                    <button class="control-btn" id="collectBtn">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>Collect Money</span>
+                    </button>
+                    <button class="control-btn" id="hireBtn">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Hire Driver</span>
+                    </button>
+                    <button class="control-btn yellow" id="advertiseBtn">
+                        <i class="fas fa-bullhorn"></i>
+                        <span>Advertise</span>
+                    </button>
+                    <button class="control-btn red" id="bribeBtn">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <span>Pay Bribe</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Side Panel -->
+            <div class="side-panel">
+                <!-- Challenges -->
+                <div class="panel-card">
+                    <h3 class="panel-title">Daily Challenges</h3>
+                    <div class="challenges-list" id="challengesList">
+                        <!-- Challenges will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Upgrades -->
+                <div class="panel-card">
+                    <h3 class="panel-title">Upgrades</h3>
+                    <div class="upgrades-list" id="upgradesList">
+                        <!-- Upgrades will be loaded here -->
+                    </div>
+                </div>
+                
+                <!-- Events Log -->
+                <div class="panel-card">
+                    <h3 class="panel-title">Recent Events</h3>
+                    <div class="events-log" id="eventsLog">
+                        <!-- Events will be logged here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Messages -->
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="game-message" id="gameMessage">
+        <h2 class="message-title" id="messageTitle">Message Title</h2>
+        <p class="message-text" id="messageText">Message content goes here.</p>
+        <button class="close-message" id="closeMessage">Continue</button>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            money: 500,
+            reputation: 70,
+            day: 1,
+            passengersWaiting: 0,
+            taxis: 3,
+            taxiCapacity: 4,
+            drivers: 3,
+            dispatchCost: 10,
+            farePrice: 15,
+            rankLevel: 1,
+            corruptionLevel: 0,
+            bribesPaid: 0
+        };
+
+        // Game Elements
+        const moneyEl = document.getElementById('money');
+        const reputationEl = document.getElementById('reputation');
+        const dayEl = document.getElementById('day');
+        const passengersEl = document.getElementById('passengers');
+        const taxiLineEl = document.getElementById('taxiLine');
+        const passengersAreaEl = document.getElementById('passengersArea');
+        const eventsLogEl = document.getElementById('eventsLog');
+        const challengesListEl = document.getElementById('challengesList');
+        const upgradesListEl = document.getElementById('upgradesList');
+        
+        // Control Buttons
+        const dispatchBtn = document.getElementById('dispatchBtn');
+        const negotiateBtn = document.getElementById('negotiateBtn');
+        const collectBtn = document.getElementById('collectBtn');
+        const hireBtn = document.getElementById('hireBtn');
+        const advertiseBtn = document.getElementById('advertiseBtn');
+        const bribeBtn = document.getElementById('bribeBtn');
+        
+        // Message Modal
+        const overlay = document.getElementById('overlay');
+        const gameMessage = document.getElementById('gameMessage');
+        const messageTitle = document.getElementById('messageTitle');
+        const messageText = document.getElementById('messageText');
+        const closeMessage = document.getElementById('closeMessage');
+
+        // Game Data
+        const challenges = [
+            { id: 1, title: "Loadshedding", desc: "Power outage at the rank. Passengers are impatient.", reward: 50, penalty: -20, type: "red" },
+            { id: 2, title: "Traffic Department", desc: "Officers are checking taxi documents. Some drivers don't have permits.", reward: 100, penalty: -30, type: "red" },
+            { id: 3, title: "Festival in Town", desc: "Big event happening. Lots of passengers wanting rides!", reward: 150, penalty: 0, type: "green" },
+            { id: 4, title: "Fuel Price Drop", desc: "Fuel prices decreased. Lower operating costs today.", reward: 80, penalty: 0, type: "green" },
+            { id: 5, title: "Taxi Violence", desc: "Rival taxi association causing trouble at your rank.", reward: 120, penalty: -40, type: "red" },
+            { id: 6, title: "Public Holiday", desc: "It's a public holiday. Fewer passengers but higher fares.", reward: 100, penalty: -10, type: "yellow" }
+        ];
+
+        const upgrades = [
+            { id: 1, name: "Bigger Taxis", desc: "Increase taxi capacity to 6 passengers", cost: 300, effect: "capacity", value: 6 },
+            { id: 2, name: "Hire More Drivers", desc: "Add 2 more drivers to your fleet", cost: 250, effect: "drivers", value: 2 },
+            { id: 3, name: "Rank Expansion", desc: "Expand your rank to handle more taxis", cost: 500, effect: "taxis", value: 2 },
+            { id: 4, name: "Radio Advertisement", desc: "Advertise on local radio to get more passengers", cost: 200, effect: "reputation", value: 15 },
+            { id: 5, name: "Fuel Discount Card", desc: "Get 10% discount on fuel costs", cost: 400, effect: "dispatchCost", value: -2 },
+            { id: 6, name: "Legal Advisor", desc: "Hire a lawyer to deal with traffic fines", cost: 350, effect: "corruption", value: -20 }
+        ];
+
+        // Initialize Game
+        function initGame() {
+            updateUI();
+            generateTaxis();
+            generatePassengers();
+            loadChallenges();
+            loadUpgrades();
+            logEvent("Welcome to Taxi Rank Boss! Manage your taxi rank and make money. Watch out for daily challenges!", "positive");
+            
+            // Set up button events
+            dispatchBtn.addEventListener('click', dispatchTaxi);
+            negotiateBtn.addEventListener('click', negotiateFare);
+            collectBtn.addEventListener('click', collectMoney);
+            hireBtn.addEventListener('click', hireDriver);
+            advertiseBtn.addEventListener('click', advertise);
+            bribeBtn.addEventListener('click', payBribe);
+            closeMessage.addEventListener('click', hideMessage);
+            
+            // Start day timer
+            setInterval(advanceDay, 30000); // Advance day every 30 seconds
+        }
+
+        // Update UI with current game state
+        function updateUI() {
+            moneyEl.textContent = `R ${gameState.money}`;
+            reputationEl.textContent = `${gameState.reputation}%`;
+            dayEl.textContent = `Day ${gameState.day}`;
+            passengersEl.textContent = gameState.passengersWaiting;
+            
+            // Update button states
+            dispatchBtn.disabled = gameState.money < gameState.dispatchCost || gameState.passengersWaiting === 0;
+            negotiateBtn.disabled = gameState.passengersWaiting === 0;
+            collectBtn.disabled = true; // Only enabled when taxis return
+            hireBtn.disabled = gameState.money < 250;
+            advertiseBtn.disabled = gameState.money < 100;
+            bribeBtn.disabled = gameState.money < 50;
+        }
+
+        // Generate taxis in the rank
+        function generateTaxis() {
+            taxiLineEl.innerHTML = '';
+            
+            for (let i = 0; i < gameState.taxis; i++) {
+                const taxi = document.createElement('div');
+                taxi.className = 'taxi';
+                taxi.innerHTML = `
+                    <span>Taxi ${i+1}</span>
+                    <div class="passenger-count">${gameState.taxiCapacity}</div>
+                `;
+                
+                // Add click event to show taxi info
+                taxi.addEventListener('click', () => {
+                    showMessage(`Taxi ${i+1}`, `Capacity: ${gameState.taxiCapacity} passengers<br>Driver: #${i+1}<br>Status: Ready for dispatch`);
+                });
+                
+                taxiLineEl.appendChild(taxi);
+            }
+        }
+
+        // Generate waiting passengers
+        function generatePassengers() {
+            passengersAreaEl.innerHTML = '';
+            
+            // Generate random number of passengers (between 5 and 15)
+            gameState.passengersWaiting = Math.floor(Math.random() * 11) + 5;
+            
+            for (let i = 0; i < gameState.passengersWaiting; i++) {
+                const passenger = document.createElement('div');
+                passenger.className = 'passenger';
+                passenger.textContent = 'P';
+                passengersAreaEl.appendChild(passenger);
+            }
+            
+            updateUI();
+        }
+
+        // Load daily challenges
+        function loadChallenges() {
+            challengesListEl.innerHTML = '';
+            
+            // Pick 3 random challenges
+            const shuffled = [...challenges].sort(() => 0.5 - Math.random());
+            const selectedChallenges = shuffled.slice(0, 3);
+            
+            selectedChallenges.forEach(challenge => {
+                const challengeEl = document.createElement('div');
+                challengeEl.className = `challenge ${challenge.type}`;
+                challengeEl.innerHTML = `
+                    <div class="challenge-header">
+                        <span class="challenge-title">${challenge.title}</span>
+                        ${challenge.reward > 0 ? `<span class="challenge-reward">+R${challenge.reward}</span>` : ''}
+                        ${challenge.penalty < 0 ? `<span class="challenge-penalty">${challenge.penalty}% rep</span>` : ''}
+                    </div>
+                    <p class="challenge-desc">${challenge.desc}</p>
+                `;
+                
+                // Add click event to accept challenge
+                challengeEl.addEventListener('click', () => {
+                    acceptChallenge(challenge);
+                });
+                
+                challengesListEl.appendChild(challengeEl);
+            });
+        }
+
+        // Load available upgrades
+        function loadUpgrades() {
+            upgradesListEl.innerHTML = '';
+            
+            upgrades.forEach(upgrade => {
+                const upgradeEl = document.createElement('div');
+                upgradeEl.className = 'upgrade';
+                upgradeEl.innerHTML = `
+                    <div class="upgrade-info">
+                        <h4>${upgrade.name}</h4>
+                        <p>${upgrade.desc}</p>
+                    </div>
+                    <div>
+                        <span class="upgrade-cost">R${upgrade.cost}</span>
+                        <button class="buy-btn" data-id="${upgrade.id}" ${gameState.money < upgrade.cost ? 'disabled' : ''}>Buy</button>
+                    </div>
+                `;
+                
+                upgradesListEl.appendChild(upgradeEl);
+            });
+            
+            // Add event listeners to buy buttons
+            document.querySelectorAll('.buy-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const upgradeId = parseInt(this.getAttribute('data-id'));
+                    buyUpgrade(upgradeId);
+                });
+            });
+        }
+
+        // Game Actions
+        function dispatchTaxi() {
+            if (gameState.money < gameState.dispatchCost) {
+                showMessage("No Money!", "You don't have enough money to dispatch a taxi!");
+                return;
+            }
+            
+            if (gameState.passengersWaiting === 0) {
+                showMessage("No Passengers!", "There are no passengers waiting at the rank!");
+                return;
+            }
+            
+            // Calculate passengers to take (up to taxi capacity)
+            const passengersToTake = Math.min(gameState.taxiCapacity, gameState.passengersWaiting);
+            const fareEarned = passengersToTake * gameState.farePrice;
+            
+            // Update game state
+            gameState.money -= gameState.dispatchCost;
+            gameState.passengersWaiting -= passengersToTake;
+            
+            // Taxi will return after some time
+            setTimeout(() => {
+                gameState.money += fareEarned;
+                logEvent(`Taxi returned with R${fareEarned} from ${passengersToTake} passengers!`, "positive");
+                updateUI();
+                
+                // Enable collect button temporarily
+                collectBtn.disabled = false;
+                collectBtn.innerHTML = `<i class="fas fa-money-bill-wave"></i><span>Collect R${fareEarned}</span>`;
+                
+                // Auto-disable after 5 seconds
+                setTimeout(() => {
+                    collectBtn.disabled = true;
+                    collectBtn.innerHTML = `<i class="fas fa-money-bill-wave"></i><span>Collect Money</span>`;
+                }, 5000);
+            }, 3000); // Taxi returns after 3 seconds
+            
+            logEvent(`Dispatched taxi with ${passengersToTake} passengers. Cost: R${gameState.dispatchCost}`, "warning");
+            updateUI();
+            generatePassengers();
+        }
+
+        function negotiateFare() {
+            if (gameState.passengersWaiting === 0) {
+                showMessage("No Passengers!", "There are no passengers to negotiate with!");
+                return;
+            }
+            
+            // 60% chance of successful negotiation
+            const success = Math.random() > 0.4;
+            
+            if (success) {
+                const increase = Math.floor(Math.random() * 5) + 1;
+                gameState.farePrice += increase;
+                gameState.reputation = Math.min(100, gameState.reputation + 5);
+                logEvent(`Successfully negotiated higher fares! New fare: R${gameState.farePrice}`, "positive");
+                showMessage("Negotiation Success!", `Passengers agreed to pay R${increase} more per trip!`);
+            } else {
+                gameState.reputation = Math.max(0, gameState.reputation - 10);
+                logEvent("Passengers refused to pay higher fares. Reputation decreased.", "negative");
+                showMessage("Negotiation Failed", "Passengers refused to pay more and are unhappy!");
+            }
+            
+            updateUI();
+        }
+
+        function collectMoney() {
+            // This function would normally collect money from returned taxis
+            // For now, we'll just show a message
+            showMessage("Money Collected", "You collected money from returned taxis!");
+            collectBtn.disabled = true;
+            collectBtn.innerHTML = `<i class="fas fa-money-bill-wave"></i><span>Collect Money</span>`;
+        }
+
+        function hireDriver() {
+            if (gameState.money < 250) {
+                showMessage("Not Enough Money", "You need R250 to hire a new driver!");
+                return;
+            }
+            
+            gameState.money -= 250;
+            gameState.drivers += 1;
+            gameState.taxis += 1;
+            
+            logEvent(`Hired a new driver! Now you have ${gameState.drivers} drivers.`, "positive");
+            showMessage("Driver Hired", "You hired a new driver! Your taxi fleet has increased.");
+            
+            updateUI();
+            generateTaxis();
+        }
+
+        function advertise() {
+            if (gameState.money < 100) {
+                showMessage("Not Enough Money", "You need R100 to advertise!");
+                return;
+            }
+            
+            gameState.money -= 100;
+            const reputationGain = Math.floor(Math.random() * 15) + 10;
+            gameState.reputation = Math.min(100, gameState.reputation + reputationGain);
+            
+            logEvent(`Ran an advertisement campaign! Reputation increased by ${reputationGain}%.`, "positive");
+            showMessage("Advertisement Success", `Your rank is getting popular! Reputation +${reputationGain}%`);
+            
+            updateUI();
+        }
+
+        function payBribe() {
+            if (gameState.money < 50) {
+                showMessage("Not Enough Money", "You need at least R50 to pay a bribe!");
+                return;
+            }
+            
+            const bribeAmount = 50;
+            gameState.money -= bribeAmount;
+            gameState.corruptionLevel += 10;
+            gameState.bribesPaid += 1;
+            
+            // Bribe can have different outcomes
+            const outcomes = [
+                { msg: "Traffic officer looked the other way. No fines today!", effect: "positive" },
+                { msg: "Municipal official expedited your permit. Less paperwork!", effect: "positive" },
+                { msg: "Bribe was accepted but you gained a bad reputation.", effect: "negative", rep: -5 },
+                { msg: "The officer took the money but still gave you a fine!", effect: "negative", fine: 100 }
+            ];
+            
+            const outcome = outcomes[Math.floor(Math.random() * outcomes.length)];
+            
+            if (outcome.fine) {
+                gameState.money -= outcome.fine;
+            }
+            
+            if (outcome.rep) {
+                gameState.reputation = Math.max(0, gameState.reputation + outcome.rep);
+            }
+            
+            logEvent(`Paid R${bribeAmount} bribe. ${outcome.msg}`, outcome.effect);
+            showMessage("Bribe Paid", outcome.msg);
+            
+            updateUI();
+        }
+
+        function acceptChallenge(challenge) {
+            // 70% chance of success
+            const success = Math.random() > 0.3;
+            
+            if (success) {
+                gameState.money += challenge.reward;
+                logEvent(`Completed challenge: ${challenge.title}! Earned R${challenge.reward}.`, "positive");
+                showMessage("Challenge Complete!", `You successfully handled ${challenge.title} and earned R${challenge.reward}!`);
+            } else {
+                gameState.reputation = Math.max(0, gameState.reputation + challenge.penalty);
+                logEvent(`Failed challenge: ${challenge.title}. Lost ${-challenge.penalty}% reputation.`, "negative");
+                showMessage("Challenge Failed", `You couldn't handle ${challenge.title}. Reputation decreased.`);
+            }
+            
+            // Remove challenge from list
+            loadChallenges();
+            updateUI();
+        }
+
+        function buyUpgrade(upgradeId) {
+            const upgrade = upgrades.find(u => u.id === upgradeId);
+            
+            if (!upgrade || gameState.money < upgrade.cost) {
+                showMessage("Cannot Buy", "You don't have enough money for this upgrade!");
+                return;
+            }
+            
+            gameState.money -= upgrade.cost;
+            
+            // Apply upgrade effect
+            switch(upgrade.effect) {
+                case "capacity":
+                    gameState.taxiCapacity = upgrade.value;
+                    break;
+                case "drivers":
+                    gameState.drivers += upgrade.value;
+                    gameState.taxis += upgrade.value;
+                    break;
+                case "taxis":
+                    gameState.taxis += upgrade.value;
+                    break;
+                case "reputation":
+                    gameState.reputation = Math.min(100, gameState.reputation + upgrade.value);
+                    break;
+                case "dispatchCost":
+                    gameState.dispatchCost = Math.max(5, gameState.dispatchCost + upgrade.value);
+                    break;
+                case "corruption":
+                    gameState.corruptionLevel = Math.max(0, gameState.corruptionLevel + upgrade.value);
+                    break;
+            }
+            
+            logEvent(`Purchased upgrade: ${upgrade.name}`, "positive");
+            showMessage("Upgrade Purchased", `You bought ${upgrade.name}!`);
+            
+            updateUI();
+            generateTaxis();
+            loadUpgrades();
+        }
+
+        function advanceDay() {
+            gameState.day += 1;
+            
+            // Random daily events
+            const events = [
+                { msg: "New day at the taxi rank. Passengers are arriving.", type: "positive" },
+                { msg: "Fuel prices increased. Dispatch cost +R2", type: "negative", effect: () => gameState.dispatchCost += 2 },
+                { msg: "Rainy day. Fewer passengers today.", type: "warning", effect: () => gameState.passengersWaiting = Math.max(3, gameState.passengersWaiting - 5) },
+                { msg: "Payday weekend! Lots of passengers with money!", type: "positive", effect: () => gameState.passengersWaiting += 8 },
+                { msg: "Taxi association meeting. Had to pay R50 fee.", type: "negative", effect: () => gameState.money -= 50 }
+            ];
+            
+            const event = events[Math.floor(Math.random() * events.length)];
+            logEvent(`Day ${gameState.day}: ${event.msg}`, event.type);
+            
+            if (event.effect) {
+                event.effect();
+            }
+            
+            // Generate new passengers and challenges
+            generatePassengers();
+            loadChallenges();
+            
+            // Check for game over conditions
+            if (gameState.money < 0 && gameState.reputation < 20) {
+                showMessage("Game Over", "You ran out of money and have a bad reputation. Your taxi rank failed!");
+                setTimeout(() => location.reload(), 5000);
+            }
+            
+            // Check for win condition
+            if (gameState.money >= 2000 && gameState.reputation >= 80) {
+                showMessage("You Win!", "You built a successful taxi empire! You're the ultimate Taxi Rank Boss!");
+            }
+            
+            updateUI();
+        }
+
+        function logEvent(message, type = "") {
+            const eventEl = document.createElement('div');
+            eventEl.className = `event ${type}`;
+            eventEl.textContent = message;
+            
+            eventsLogEl.prepend(eventEl);
+            
+            // Limit events log to 10 items
+            if (eventsLogEl.children.length > 10) {
+                eventsLogEl.removeChild(eventsLogEl.lastChild);
+            }
+        }
+
+        function showMessage(title, text) {
+            messageTitle.textContent = title;
+            messageText.innerHTML = text;
+            gameMessage.style.display = 'block';
+            overlay.style.display = 'block';
+        }
+
+        function hideMessage() {
+            gameMessage.style.display = 'none';
+            overlay.style.display = 'none';
+        }
+
+        // Initialize the game when page loads
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
